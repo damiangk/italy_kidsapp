@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rome & Sicily Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .kids-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .kid-btn {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .kid-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .kid-btn .emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .kid-btn .name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .kid-btn .points {
+            font-size: 1rem;
+            color: #fbbf24;
+            margin-top: 5px;
+        }
+        
+        .main-menu {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .menu-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .menu-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .menu-card .icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+        
+        .menu-card h2 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .menu-card p {
+            color: #666;
+        }
+        
+        .content-area {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .back-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+        
+        .back-btn:hover {
+            background: #5568d3;
+        }
+        
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .video-card {
+            background: #f3f4f6;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .video-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .video-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .video-card-content {
+            padding: 15px;
+        }
+        
+        .video-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .video-card p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .video-card .points {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+        
+        .video-player {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .video-player iframe {
+            width: 100%;
+            height: 500px;
+            border-radius: 15px;
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f3f4f6;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+        }
+        
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+        
+        .message.ai {
+            background: #e5e7eb;
+            color: #333;
+        }
+        
+        .chat-input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+        
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .voice-btn {
+            width: 100%;
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .voice-btn.recording {
+            background: #ef4444;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .quiz-card {
+            background: #f3f4f6;
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .quiz-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .quiz-card.answered {
+            opacity: 0.5;
+        }
+        
+        .leaderboard {
+            margin-top: 20px;
+        }
+        
+        .leaderboard-item {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .leaderboard-item.first {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 3px solid #fbbf24;
+        }
+        
+        .rank {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .thinking {
+            color: #666;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .video-player iframe {
+                height: 300px;
+            }
+            
+            .chat-container {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ Rome & Sicily Adventure! 🌋</h1>
+            <p id="subtitle">Who's exploring today?</p>
+        </div>
+        
+        <!-- Kids Selector -->
+        <div id="kidsSelector" class="kids-selector"></div>
+        
+        <!-- Main Menu -->
+        <div id="mainMenu" class="main-menu">
+            <div class="menu-card" onclick="showSection('videos')">
+                <div class="icon">🎬</div>
+                <h2>Watch Videos</h2>
+                <p>Learn & earn points!</p>
+            </div>
+            <div class="menu-card" onclick="showSection('chat')">
+                <div class="icon">💬</div>
+                <h2>Ask Questions</h2>
+                <p>Talk to your guide!</p>
+            </div>
+            <div class="menu-card" onclick="showSection('quiz')">
+                <div class="icon">🏆</div>
+                <h2>Take Quiz</h2>
+                <p>Test your knowledge!</p>
+            </div>
+            <div class="menu-card" onclick="showSection('leaderboard')">
+                <div class="icon">⭐</div>
+                <h2>Leaderboard</h2>
+                <p>See who's winning!</p>
+            </div>
+        </div>
+        
+        <!-- Videos Section -->
+        <div id="videosSection" class="content-area">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2>Videos</h2>
+            <div id="videoGrid" class="video-grid"></div>
+            <div id="videoPlayer" class="video-player">
+                <button class="back-btn" onclick="closeVideo()">← Back to Videos</button>
+                <iframe id="videoFrame" frameborder="0" allowfullscreen></iframe>
+                <button class="send-btn" style="margin-top: 15px;" onclick="markWatched()">✓ I Watched This!</button>
+            </div>
+        </div>
+        
+        <!-- Chat Section -->
+        <div id="chatSection" class="content-area">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2>Ask Your Tour Guide!</h2>
+            <div class="chat-container">
+                <div id="chatMessages" class="chat-messages">
+                    <div class="message ai">
+                        Hi! I can tell you about the Colosseum, Mount Etna, Pompeii, Catania, Syracuse, Taormina, and Italian food like pizza, gelato, and arancini! What would you like to know?
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <div class="chat-input-row">
+                        <input type="text" id="chatInput" class="chat-input" placeholder="Type your question..." onkeypress="if(event.key==='Enter') sendMessage()">
+                        <button class="send-btn" onclick="sendMessage()">Send</button>
+                    </div>
+                    <button id="voiceBtn" class="voice-btn" onclick="toggleVoice()">
+                        🎤 Press to Use Voice!
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quiz Section -->
+        <div id="quizSection" class="content-area">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2>Quiz Challenge!</h2>
+            <div id="quizGrid" class="quiz-grid"></div>
+        </div>
+        
+        <!-- Leaderboard Section -->
+        <div id="leaderboardSection" class="content-area">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2>🏆 Leaderboard 🏆</h2>
+            <div id="leaderboardList" class="leaderboard"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const kids = ['Aidan', 'Avery', 'Olivia', 'Henry', 'Spencer'];
+        const emojis = ['🦸', '🌟', '🎨', '⚡', '🚀'];
+        
+        const videos = [
+            {id: 'BalvqGw7o-g', title: 'Roman Gods & Mythology', desc: 'Meet Jupiter, Mars, and more!', cat: 'rome', points: 10},
+            {id: 'jYzKp38TrHs', title: 'Pompeii for Kids', desc: 'The city buried by volcano', cat: 'rome', points: 15},
+            {id: 'OVLDfMsgQNs', title: 'The Colosseum', desc: 'Amazing gladiator arena', cat: 'rome', points: 10},
+            {id: 'NxwCMHu6wAg', title: 'Ancient Rome', desc: 'How Romans lived', cat: 'rome', points: 10},
+            {id: 'MRfGJiF8c_w', title: 'Ancient Sicily', desc: 'Greek temples and history', cat: 'sicily', points: 15},
+            {id: 'uNn-pL-lZqE', title: 'Sicily Geography', desc: 'Beautiful island', cat: 'sicily', points: 10},
+            {id: 'v_mW8mBzmHo', title: 'Italian Food', desc: 'Pizza, pasta, and more!', cat: 'food', points: 10},
+            {id: 'g8jWi6TQHXo', title: 'Making Pizza', desc: 'How pizza is made', cat: 'food', points: 10}
+        ];
+        
+        const knowledge = {
+            'colosseum': 'The Colosseum is a HUGE arena in Rome where gladiators fought 2,000 years ago! It held 50,000 people. They had wild animal shows and even ship battles!',
+            'gladiator': 'Gladiators were fighters who battled in arenas. Some used swords, others nets! They were like ancient action heroes.',
+            'pompeii': 'Pompeii was buried by Mount Vesuvius volcano in 79 AD. The ash preserved everything like a time capsule!',
+            'etna': 'Mount Etna is Europe\'s BIGGEST active volcano in Sicily near Catania! It\'s 11,000 feet tall and still erupts with lava!',
+            'catania': 'Catania is built with black lava rock from Mount Etna! There\'s a famous elephant fountain called Liotru.',
+            'syracuse': 'Syracuse has a huge ancient Greek theater where 15,000 people watched plays! There\'s also Ortigia island with narrow streets.',
+            'taormina': 'Taormina is high on a cliff with an ancient Greek theater! You can see Mount Etna and the sea - it\'s beautiful!',
+            'pizza': 'Italian pizza has thin crispy crust and fresh ingredients. Rome makes it super thin, Naples makes it chewier!',
+            'gelato': 'Gelato is smoother than ice cream! Made fresh daily with real fruit. Try pistachio or stracciatella!',
+            'arancini': 'Arancini are Sicilian fried rice balls with cheese inside. They\'re golden and crispy - perfect snacks!',
+            'cannoli': 'Cannoli are crispy tubes filled with sweet ricotta cheese. Sicily makes the best in the world!',
+            'pasta': 'Italy has hundreds of pasta shapes! In Rome try carbonara or cacio e pepe.',
+           'vesuvius': 'Mount Vesuvius erupted in 79 AD and buried Pompeii! Today you can climb to the top.',
+            'rome': 'Rome is 3,000 years old! You can see ancient ruins next to modern pizza shops.',
+            'sicily': 'Sicily is an island with beaches, Mount Etna volcano, and amazing food!'
+        };
+        
+        const quizzes = [
+            {q: 'What volcano is near Catania?', opts: ['Vesuvius', 'Etna', 'Olympus'], correct: 1, points: 10},
+            {q: 'Where did gladiators fight?', opts: ['Colosseum', 'Stadium', 'Forum'], correct: 0, points: 10},
+            {q: 'What is Italian ice cream called?', opts: ['Ice Cream', 'Gelato', 'Sorbet'], correct: 1, points: 10},
+            {q: 'What are Sicilian rice balls called?', opts: ['Arancini', 'Pizza', 'Pasta'], correct: 0, points: 15},
+            {q: 'Which city was buried by Vesuvius?', opts: ['Rome', 'Pompeii', 'Syracuse'], correct: 1, points: 15}
+        ];
+        
+        // State
+        let currentKid = null;
+        let points = {};
+        let watched = {};
+        let quizAnswered = {};
+        let currentVideo = null;
+        let recognition = null;
+        let isRecording = false;
+        
+        // Initialize
+        function init() {
+            kids.forEach(kid => {
+                points[kid] = 0;
+            });
+            renderKids();
+        }
+        
+        function renderKids() {
+            const container = document.getElementById('kidsSelector');
+            container.innerHTML = kids.map((kid, i) => `
+                <div class="kid-btn" onclick="selectKid('${kid}')">
+                    <div class="emoji">${emojis[i]}</div>
+                    <div class="name">${kid}</div>
+                    <div class="points">⭐ ${points[kid]} points</div>
+                </div>
+            `).join('');
+        }
+        
+        function selectKid(kid) {
+            currentKid = kid;
+            document.getElementById('kidsSelector').classList.add('hidden');
+            document.getElementById('mainMenu').style.display = 'grid';
+            document.getElementById('subtitle').textContent = `Hi ${kid}! Choose an activity:`;
+        }
+        
+        function backToMenu() {
+            document.querySelectorAll('.content-area').forEach(el => el.style.display = 'none');
+            document.getElementById('mainMenu').style.display = 'grid';
+            closeVideo();
+        }
+        
+        function showSection(section) {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.querySelectorAll('.content-area').forEach(el => el.style.display = 'none');
+            
+            if (section === 'videos') {
+                document.getElementById('videosSection').style.display = 'block';
+                renderVideos();
+            } else if (section === 'chat') {
+                document.getElementById('chatSection').style.display = 'block';
+            } else if (section === 'quiz') {
+                document.getElementById('quizSection').style.display = 'block';
+                renderQuiz();
+            } else if (section === 'leaderboard') {
+                document.getElementById('leaderboardSection').style.display = 'block';
+                renderLeaderboard();
+            }
+        }
+        
+        function renderVideos() {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = videos.map(v => `
+                <div class="video-card" onclick="playVideo('${v.id}', ${v.points})">
+                    <img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}">
+                    <div class="video-card-content">
+                        <h3>${v.title}</h3>
+                        <p>${v.desc}</p>
+                        <div class="points">⭐ ${v.points} points</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function playVideo(id, points) {
+            currentVideo = {id, points};
+            document.getElementById('videoGrid').style.display = 'none';
+            document.getElementById('videoPlayer').style.display = 'block';
+            document.getElementById('videoFrame').src = `https://www.youtube.com/embed/${id}`;
+        }
+        
+        function closeVideo() {
+            document.getElementById('videoGrid').style.display = 'grid';
+            document.getElementById('videoPlayer').style.display = 'none';
+            document.getElementById('videoFrame').src = '';
+            currentVideo = null;
+        }
+        
+        function markWatched() {
+            if (currentVideo && currentKid) {
+                const key = `${currentKid}-${currentVideo.id}`;
+                if (!watched[key]) {
+                    watched[key] = true;
+                    points[currentKid] += currentVideo.points;
+                    alert(`Great! You earned ${currentVideo.points} points!`);
+                    renderKids();
+                }
+            }
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            
+            addMessage(msg, 'user');
+            input.value = '';
+            
+            setTimeout(() => {
+                const answer = findAnswer(msg);
+                addMessage(answer, 'ai');
+                speak(answer);
+            }, 500);
+        }
+        
+        function addMessage(text, type) {
+            const messages = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.textContent = text;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+        
+        function findAnswer(question) {
+            const q = question.toLowerCase();
+            for (const key in knowledge) {
+                if (q.includes(key)) {
+                    return knowledge[key];
+                }
+            }
+            return `Great question, ${currentKid}! Ask me about: Colosseum, Mount Etna, Pompeii, Catania, Syracuse, Taormina, pizza, gelato, pasta, or arancini!`;
+        }
+        
+        function toggleVoice() {
+            if (isRecording) {
+                stopVoice();
+            } else {
+                startVoice();
+            }
+        }
+        
+        function startVoice() {
+            if (!('webkitSpeechRecognition' in window)) {
+                alert('Voice needs Chrome, Edge, or Safari!');
+                return;
+            }
+            
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            recognition.onstart = () => {
+                isRecording = true;
+                const btn = document.getElementById('voiceBtn');
+                btn.classList.add('recording');
+                btn.textContent = '🔴 Listening... (Tap to stop)';
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('chatInput').value = transcript;
+                sendMessage();
+                stopVoice();
+            };
+            
+            recognition.onerror = () => {
+                stopVoice();
+            };
+            
+            recognition.onend = () => {
+                stopVoice();
+            };
+            
+            recognition.start();
+        }
+        
+        function stopVoice() {
+            isRecording = false;
+            if (recognition) {
+                recognition.stop();
+            }
+            const btn = document.getElementById('voiceBtn');
+            btn.classList.remove('recording');
+            btn.textContent = '🎤 Press to Use Voice!';
+        }
+        
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+        
+        function renderQuiz() {
+            const grid = document.getElementById('quizGrid');
+            grid.innerHTML = quizzes.map((quiz, i) => {
+                const key = `${currentKid}-quiz-${i}`;
+                const answered = quizAnswered[key];
+                return `
+                    <div class="quiz-card ${answered ? 'answered' : ''}" onclick="${answered ? '' : `answerQuiz(${i})`}">
+                        <h3>${quiz.q}</h3>
+                        <p style="color: #fbbf24; font-weight: bold; margin-top: 10px;">⭐ Worth ${quiz.points} points!</p>
+                        ${answered ? '<p style="color: #10b981; font-weight: bold;">✓ Completed</p>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function answerQuiz(index) {
+            const quiz = quizzes[index];
+            const answer = prompt(`${quiz.q}\n\n${quiz.opts.map((o, i) => `${i + 1}. ${o}`).join('\n')}\n\nEnter 1, 2, or 3:`);
+            
+            if (answer) {
+                const num = parseInt(answer) - 1;
+                const key = `${currentKid}-quiz-${index}`;
+                
+                if (!quizAnswered[key]) {
+                    quizAnswered[key] = true;
+                    if (num === quiz.correct) {
+                        points[currentKid] += quiz.points;
+                        alert(`🎉 Correct! You earned ${quiz.points} points!`);
+                    } else {
+                        alert('Not quite! Keep learning!');
+                    }
+                    renderKids();
+                    renderQuiz();
+                }
+            }
+        }
+        
+        function renderLeaderboard() {
+            const sorted = kids.map(kid => ({kid, points: points[kid]}))
+                .sort((a, b) => b.points - a.points);
+            
+            const list = document.getElementById('leaderboardList');
+            list.innerHTML = sorted.map((item, i) => `
+                <div class="leaderboard-item ${i === 0 ? 'first' : ''}">
+                    <div class="rank">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</div>
+                    <div style="flex: 1;">
+                        <h3>${item.kid}</h3>
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #fbbf24;">
+                        ⭐ ${item.points}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        init();
+    </script>
+</body>
+</html>
